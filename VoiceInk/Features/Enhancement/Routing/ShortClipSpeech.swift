@@ -36,6 +36,19 @@ enum ShortClipSpeech {
         return window >= 1500 ? 0 : Int32(window)
     }
 
+    /// A file with 1.1 s of silence (Whisper skips anything under a second), written once.
+    static func warmUpClip() -> URL? {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("slipstream-warm-up.wav")
+        if FileManager.default.fileExists(atPath: url.path) { return url }
+        let silence = Data(count: PieceCutter.bytesPerSecond * 11 / 10)
+        do {
+            try PieceCutter.wavFile(pcm: silence).write(to: url)
+            return url
+        } catch {
+            return nil
+        }
+    }
+
     /// The second model drops fillers, so its text may be shorter. Much shorter or much longer
     /// means it dropped or invented speech.
     static func accepts(second: String, first: String) -> Bool {

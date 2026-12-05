@@ -146,7 +146,7 @@ class TranscriptionPipeline {
                         audioURL: audioURL, model: second, context: context)
                     let accepted = secondText.map { ShortClipSpeech.accepts(second: $0, first: text) } ?? false
                     logger.notice(
-                        "Short clip second listen accepted=\(accepted, privacy: .public) seconds=\(Date().timeIntervalSince(secondStart), format: .fixed(precision: 2), privacy: .public)"
+                        "Short clip second listen accepted=\(accepted, privacy: .public) seconds=\(Date().timeIntervalSince(secondStart), format: .fixed(precision: 2), privacy: .public) firstWords=\(WordCounter.count(in: text), privacy: .public) secondWords=\(secondText.map { WordCounter.count(in: $0) } ?? -1, privacy: .public)"
                     )
                     if accepted, let secondText {
                         text = secondText

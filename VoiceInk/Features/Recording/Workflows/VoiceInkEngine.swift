@@ -468,6 +468,18 @@ class VoiceInkEngine: NSObject, ObservableObject {
                                     pieces.start()
                                     self.logger.notice(
                                         "Live pieces active cleanup=\(pipelinedCleanup != nil, privacy: .public)")
+                                    // After a pause macOS may have moved the big model out of memory, and
+                                    // the first listen then takes twice as long. One second of silence
+                                    // brings it back while he is still speaking.
+                                    Task { [weak self] in
+                                        guard let self, let silence = ShortClipSpeech.warmUpClip() else { return }
+                                        let started = Date()
+                                        _ = try? await self.serviceRegistry.transcribe(
+                                            audioURL: silence, model: bigModel,
+                                            context: TranscriptionRequestContext(language: language, prompt: ""))
+                                        self.logger.notice(
+                                            "Big model warm-up seconds=\(Date().timeIntervalSince(started), format: .fixed(precision: 2), privacy: .public)")
+                                    }
                                 } else if let pipelinedCleanup = self.makePipelinedCleanupIfEnabled(for: recordingUseCase) {
                                     let model = transcriptionConfiguration.model
                                     let context = transcriptionConfiguration.requestContext
